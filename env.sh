@@ -27,5 +27,5 @@ q() {
     sleep 1
   done
   aws athena get-query-results --query-execution-id $id --output json \
-    | jq -r '.ResultSet.Rows[] | [.Data[]?.VarCharValue // "-"] | @tsv' | column -t -s $'\t'
+    | jq -r '.ResultSet.Rows[] | [(.Data // [])[] | .VarCharValue // "-"] | @tsv' | column -t -s $'\t'
 }
