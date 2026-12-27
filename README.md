@@ -10,7 +10,7 @@
 
 | 위치 | 내용 | 쓰는 단계 |
 | --- | --- | --- |
-| `env.sh` | 리소스 이름과 `render` 함수. 터미널을 열 때마다 `source env.sh` | 전체 |
+| `env.sh` | 리소스 이름과 `render`, `q` 함수. 터미널을 열 때마다 `source env.sh` | 전체 |
 | `cluster.yaml` | eksctl 클러스터 설정 | 2 |
 | `app/` | 상점, 이벤트 소비자, 가짜 손님 | 3, 4, 8 |
 | `k8s/` | 쿠버네티스 매니페스트. `render 파일 \| kubectl apply -f -` | 3~9 |
