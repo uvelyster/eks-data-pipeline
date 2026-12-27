@@ -1,0 +1,13 @@
+data_lab:
+  target: athena
+  outputs:
+    athena:
+      type: athena
+      region_name: ap-northeast-2
+      database: awsdatacatalog
+      schema: data_lab
+      work_group: "{{ env_var('WORK_GROUP', 'data-lab') }}"
+      s3_staging_dir: "s3://{{ env_var('BUCKET', 'x') }}/athena/"
+      s3_data_dir: "s3://{{ env_var('BUCKET', 'x') }}/lake/"
+      s3_data_naming: schema_table_unique
+      threads: 2

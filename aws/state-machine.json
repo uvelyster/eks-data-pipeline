@@ -1,0 +1,315 @@
+{
+  "Comment": "RDS 를 옮기고, 이벤트를 다듬고 검사한 뒤, 인기 상품을 상점에 돌려준다",
+  "StartAt": "HasPeriod",
+  "States": {
+    "HasPeriod": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.from",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.to",
+              "IsPresent": true
+            }
+          ],
+          "Next": "Export"
+        }
+      ],
+      "Default": "DefaultPeriod"
+    },
+    "DefaultPeriod": {
+      "Type": "Pass",
+      "Result": {
+        "from": "",
+        "to": ""
+      },
+      "Next": "Export"
+    },
+    "Export": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::eks:runJob.sync",
+      "Parameters": {
+        "ClusterName": "data-lab",
+        "CertificateAuthority": "${CLUSTER_CA}",
+        "Endpoint": "${CLUSTER_ENDPOINT}",
+        "Namespace": "pipeline",
+        "Job": {
+          "apiVersion": "batch/v1",
+          "kind": "Job",
+          "metadata": {
+            "name.$": "States.Format('export-{}-{}', States.ArrayGetItem(States.StringSplit($$.Execution.Name, '_'), 0), $$.State.RetryCount)",
+            "labels": {
+              "app": "export"
+            }
+          },
+          "spec": {
+            "backoffLimit": 0,
+            "activeDeadlineSeconds": 900,
+            "ttlSecondsAfterFinished": 86400,
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "export"
+                }
+              },
+              "spec": {
+                "serviceAccountName": "pipeline",
+                "restartPolicy": "Never",
+                "containers": [
+                  {
+                    "name": "job",
+                    "image": "${REGISTRY}/data-lab/pipeline:${TAG}",
+                    "command": [
+                      "python",
+                      "export.py"
+                    ],
+                    "envFrom": [
+                      {
+                        "configMapRef": {
+                          "name": "pipeline"
+                        }
+                      }
+                    ],
+                    "resources": {
+                      "requests": {
+                        "cpu": "200m",
+                        "memory": "512Mi"
+                      },
+                      "limits": {
+                        "memory": "1Gi"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ResultPath": null,
+      "TimeoutSeconds": 1200,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Notify"
+        }
+      ],
+      "Next": "Transform"
+    },
+    "Transform": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::eks:runJob.sync",
+      "Parameters": {
+        "ClusterName": "data-lab",
+        "CertificateAuthority": "${CLUSTER_CA}",
+        "Endpoint": "${CLUSTER_ENDPOINT}",
+        "Namespace": "pipeline",
+        "Job": {
+          "apiVersion": "batch/v1",
+          "kind": "Job",
+          "metadata": {
+            "name.$": "States.Format('transform-{}-{}', States.ArrayGetItem(States.StringSplit($$.Execution.Name, '_'), 0), $$.State.RetryCount)",
+            "labels": {
+              "app": "transform"
+            }
+          },
+          "spec": {
+            "backoffLimit": 0,
+            "activeDeadlineSeconds": 900,
+            "ttlSecondsAfterFinished": 86400,
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "transform"
+                }
+              },
+              "spec": {
+                "serviceAccountName": "pipeline",
+                "restartPolicy": "Never",
+                "containers": [
+                  {
+                    "name": "job",
+                    "image": "${REGISTRY}/data-lab/pipeline:${TAG}",
+                    "command": [
+                      "sh",
+                      "-c",
+                      "exec dbt build --vars \"{from_date: '$FROM_DATE', to_date: '$TO_DATE'}\""
+                    ],
+                    "envFrom": [
+                      {
+                        "configMapRef": {
+                          "name": "pipeline"
+                        }
+                      }
+                    ],
+                    "resources": {
+                      "requests": {
+                        "cpu": "200m",
+                        "memory": "512Mi"
+                      },
+                      "limits": {
+                        "memory": "1Gi"
+                      }
+                    },
+                    "env": [
+                      {
+                        "name": "FROM_DATE",
+                        "value.$": "$.from"
+                      },
+                      {
+                        "name": "TO_DATE",
+                        "value.$": "$.to"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ResultPath": null,
+      "TimeoutSeconds": 1200,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 1,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Notify"
+        }
+      ],
+      "Next": "Publish"
+    },
+    "Publish": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::eks:runJob.sync",
+      "Parameters": {
+        "ClusterName": "data-lab",
+        "CertificateAuthority": "${CLUSTER_CA}",
+        "Endpoint": "${CLUSTER_ENDPOINT}",
+        "Namespace": "pipeline",
+        "Job": {
+          "apiVersion": "batch/v1",
+          "kind": "Job",
+          "metadata": {
+            "name.$": "States.Format('publish-{}-{}', States.ArrayGetItem(States.StringSplit($$.Execution.Name, '_'), 0), $$.State.RetryCount)",
+            "labels": {
+              "app": "publish"
+            }
+          },
+          "spec": {
+            "backoffLimit": 0,
+            "activeDeadlineSeconds": 900,
+            "ttlSecondsAfterFinished": 86400,
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "publish"
+                }
+              },
+              "spec": {
+                "serviceAccountName": "pipeline",
+                "restartPolicy": "Never",
+                "containers": [
+                  {
+                    "name": "job",
+                    "image": "${REGISTRY}/data-lab/pipeline:${TAG}",
+                    "command": [
+                      "python",
+                      "publish.py"
+                    ],
+                    "envFrom": [
+                      {
+                        "configMapRef": {
+                          "name": "pipeline"
+                        }
+                      }
+                    ],
+                    "resources": {
+                      "requests": {
+                        "cpu": "200m",
+                        "memory": "512Mi"
+                      },
+                      "limits": {
+                        "memory": "1Gi"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ResultPath": null,
+      "TimeoutSeconds": 1200,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Notify"
+        }
+      ],
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed"
+    },
+    "Notify": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:${AWS_REGION}:${ACCOUNT}:data-lab-alerts",
+        "Subject": "data-lab pipeline failed",
+        "Message.$": "States.Format('실행 {} 이(가) 실패했습니다. 오류: {}', $$.Execution.Name, $.error.Error)"
+      },
+      "ResultPath": null,
+      "Next": "Failed"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Error": "PipelineFailed",
+      "Cause": "작업 로그를 확인하세요"
+    }
+  }
+}

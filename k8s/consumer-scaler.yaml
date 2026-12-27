@@ -1,0 +1,19 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata: {name: aws, namespace: shop}
+spec:
+  podIdentity: {provider: aws}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: consumer, namespace: shop}
+spec:
+  scaleTargetRef: {name: consumer}
+  minReplicaCount: 1
+  maxReplicaCount: 4
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: aws-kinesis-stream
+      authenticationRef: {name: aws}
+      metadata: {streamName: data-lab-events, shardCount: "1", awsRegion: ap-northeast-2}

@@ -1,0 +1,26 @@
+# helm repo: https://grafana-community.github.io/helm-charts
+serviceAccount: {name: grafana}
+plugins: [grafana-athena-datasource 3.4.3]
+persistence: {enabled: false}
+testFramework: {enabled: false}
+resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 768Mi}}
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Athena
+        uid: athena
+        type: grafana-athena-datasource
+        isDefault: true
+        jsonData:
+          authType: default
+          defaultRegion: ap-northeast-2
+          catalog: AwsDataCatalog
+          database: data_lab
+          workgroup: data-lab
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - {name: default, type: file, options: {path: /var/lib/grafana/dashboards/default}}
+dashboardsConfigMaps: {default: data-lab-dashboard}

@@ -1,0 +1,5 @@
+boto3==1.45.8
+dbt-athena==1.11.3
+dbt-core==1.12.8
+psycopg[binary]==3.3.11
+pyarrow==27.0.0

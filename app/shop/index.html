@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>작은 상점</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 16px;color:#1f2937}
+h1{font-size:24px}h2{font-size:17px;margin-top:28px}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+li{border:1px solid #d1d5db;border-radius:8px;padding:12px}small{color:#6b7280}
+button{margin-top:8px;padding:6px 12px;border:0;border-radius:6px;background:#326ce5;color:#fff;cursor:pointer}
+#message{min-height:24px}
+</style></head><body>
+<h1>작은 상점</h1><p id="message" role="status"></p>
+<h2>지금 인기</h2><p id="now">-</p>
+<h2>지난 7일 인기</h2><p id="daily">-</p>
+<h2>상품</h2><ul id="products"></ul>
+<script>
+const $=id=>document.getElementById(id), who='web-'+Math.random().toString(36).slice(2,8), names={};
+const call=(url,o={})=>fetch(url,{...o,headers:{'X-Customer':who,'Content-Type':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status));
+async function popular(){const p=await call('/api/popular');for(const k of ['now','daily'])$(k).textContent=p[k].map((r,i)=>`${i+1}. ${names[r.product_id]??r.product_id} (${r.score})`).join('  ')||'아직 없습니다'}
+async function buy(id){try{await call('/api/products/'+id);const o=await call('/api/orders',{method:'POST',body:JSON.stringify({product_id:id,quantity:1,name:'실습 손님',email:'guest@example.com'})});$('message').textContent=`주문 ${o.order_id}번을 받았습니다 (${o.amount.toLocaleString()}원)`}catch(e){$('message').textContent='주문하지 못했습니다: '+e}}
+(async()=>{for(const p of await call('/api/products')){names[p.id]=p.name;const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('small');li.append(p.name,document.createElement('br'),s,document.createElement('br'),b);s.textContent=`${p.category} · ${p.price.toLocaleString()}원`;b.textContent='주문';b.onclick=()=>buy(p.id);$('products').append(li)}popular();setInterval(popular,5000)})();
+</script></body></html>

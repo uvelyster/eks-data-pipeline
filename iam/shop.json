@@ -1,0 +1,32 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:GetSecretValue"
+      ],
+      "Resource": [
+        "${DB_SECRET_ARN}"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "kinesis:PutRecord"
+      ],
+      "Resource": [
+        "arn:aws:kinesis:${AWS_REGION}:${ACCOUNT}:stream/data-lab-events"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:${AWS_REGION}:${ACCOUNT}:table/data-lab-popular"
+      ]
+    }
+  ]
+}

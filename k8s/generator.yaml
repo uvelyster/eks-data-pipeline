@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: generator, namespace: shop}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: generator}}
+  template:
+    metadata: {labels: {app: generator}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: generator
+          image: ${REGISTRY}/data-lab/shop:${TAG}
+          command: [python, -m, shop.generator]
+          env: [{name: SHOP_URL, value: "http://shop"}, {name: RATE, value: "5"}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 128Mi}}
+          securityContext: {allowPrivilegeEscalation: false, runAsNonRoot: true, capabilities: {drop: [ALL]}}

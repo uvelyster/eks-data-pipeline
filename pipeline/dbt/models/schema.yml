@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: stg_events
+    description: 겹친 것을 뺀 이벤트. 한 줄이 이벤트 하나
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [product_viewed, order_created]}
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "source('raw', 'products')", field: id}
+  - name: daily_sales
+    columns:
+      - name: sales_date
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null]
+  - name: popular_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]

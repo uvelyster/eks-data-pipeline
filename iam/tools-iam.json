@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["iam:*Role", "iam:*RolePolicy", "iam:*RolePolicies", "iam:*InstanceProfile", "iam:ListInstanceProfilesForRole", "iam:UpdateAssumeRolePolicy"],
+      "Resource": ["arn:aws:iam::${ACCOUNT}:role/eksctl-*", "arn:aws:iam::${ACCOUNT}:instance-profile/eksctl-*"]
+    },
+    {"Effect": "Allow", "Action": ["iam:GetRole", "iam:ListRoles"], "Resource": "*"}
+  ]
+}

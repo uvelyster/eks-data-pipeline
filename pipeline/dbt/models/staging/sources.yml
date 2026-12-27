@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: raw
+    schema: data_lab_raw
+    tables:
+      - name: events
+        description: Firehose 가 쌓은 이벤트 그대로. 겹친 것이 있을 수 있다
+      - name: orders
+        description: RDS 주문(이름과 메일 없음)
+      - name: products
+        description: RDS 상품

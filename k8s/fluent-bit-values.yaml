@@ -1,0 +1,21 @@
+serviceAccount: {create: true, name: fluent-bit}
+cloudWatchLogs:
+  enabled: true
+  match: "*"
+  region: ap-northeast-2
+  logGroupName: /data-lab/containers
+  logGroupTemplate: /data-lab/containers/$kubernetes['namespace_name']
+  logStreamPrefix: "fb-"
+  logStreamTemplate: $kubernetes['pod_name'].$kubernetes['container_name']
+  autoCreateGroup: true
+  logRetentionDays: 7
+firehose: {enabled: false}
+kinesis: {enabled: false}
+elasticsearch: {enabled: false}
+additionalFilters: |
+  [FILTER]
+      Name    grep
+      Match   *
+      Regex   $kubernetes['namespace_name'] ^(shop|pipeline)$
+resources:
+  requests: {cpu: 50m, memory: 64Mi}

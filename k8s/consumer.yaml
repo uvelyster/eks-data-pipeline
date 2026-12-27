@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: consumer, namespace: shop}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: consumer, namespace: shop}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: consumer}}
+  template:
+    metadata: {labels: {app: consumer}}
+    spec:
+      serviceAccountName: consumer
+      containers:
+        - name: consumer
+          image: ${REGISTRY}/data-lab/shop:${TAG}
+          command: [python, -m, shop.consumer]
+          env:
+            - {name: AWS_REGION, value: ${AWS_REGION}}
+            - {name: AWS_DEFAULT_REGION, value: ${AWS_REGION}}
+            - {name: STREAM_NAME, value: data-lab-events}
+            - {name: LEASE_TABLE, value: data-lab-leases}
+            - {name: POPULAR_TABLE, value: data-lab-popular}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {memory: 192Mi}}
+          securityContext: {allowPrivilegeEscalation: false, runAsNonRoot: true, capabilities: {drop: [ALL]}}

@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: job-runner, namespace: pipeline}
+rules:
+  - {apiGroups: [batch], resources: [jobs], verbs: [create, get, list, watch, delete]}
+  - {apiGroups: [""], resources: [pods, pods/log], verbs: [get, list, watch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: job-runner, namespace: pipeline}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: job-runner}
+subjects: [{kind: Group, name: data-lab-states, apiGroup: rbac.authorization.k8s.io}]

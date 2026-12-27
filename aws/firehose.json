@@ -1,0 +1,37 @@
+{
+  "DeliveryStreamName": "data-lab-events",
+  "DeliveryStreamType": "KinesisStreamAsSource",
+  "KinesisStreamSourceConfiguration": {
+    "KinesisStreamARN": "arn:aws:kinesis:${AWS_REGION}:${ACCOUNT}:stream/data-lab-events",
+    "RoleARN": "${ROLE_PREFIX}-firehose"
+  },
+  "IcebergDestinationConfiguration": {
+    "RoleARN": "${ROLE_PREFIX}-firehose",
+    "CatalogConfiguration": {"CatalogARN": "arn:aws:glue:${AWS_REGION}:${ACCOUNT}:catalog"},
+    "DestinationTableConfigurationList": [
+      {"DestinationDatabaseName": "data_lab_raw", "DestinationTableName": "events"}
+    ],
+    "AppendOnly": true,
+    "BufferingHints": {"IntervalInSeconds": 60, "SizeInMBs": 16},
+    "ProcessingConfiguration": {
+      "Enabled": true,
+      "Processors": [
+        {
+          "Type": "Lambda",
+          "Parameters": [
+            {"ParameterName": "LambdaArn", "ParameterValue": "arn:aws:lambda:${AWS_REGION}:${ACCOUNT}:function:data-lab-transform"},
+            {"ParameterName": "BufferSizeInMBs", "ParameterValue": "1"},
+            {"ParameterName": "BufferIntervalInSeconds", "ParameterValue": "60"}
+          ]
+        }
+      ]
+    },
+    "S3BackupMode": "FailedDataOnly",
+    "S3Configuration": {
+      "RoleARN": "${ROLE_PREFIX}-firehose",
+      "BucketARN": "arn:aws:s3:::${BUCKET}",
+      "ErrorOutputPrefix": "errors/!{firehose:error-output-type}/!{timestamp:yyyy-MM-dd}/"
+    },
+    "CloudWatchLoggingOptions": {"Enabled": true, "LogGroupName": "/data-lab/firehose", "LogStreamName": "iceberg"}
+  }
+}

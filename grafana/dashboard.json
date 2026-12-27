@@ -1,0 +1,358 @@
+{
+  "uid": "data-lab-sales",
+  "title": "상점 매출",
+  "timezone": "Asia/Seoul",
+  "schemaVersion": 41,
+  "refresh": "",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "오늘 매출",
+      "type": "stat",
+      "description": "마지막 파이프라인 실행까지의 값",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "athena"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "athena"
+          },
+          "rawSQL": "SELECT coalesce(sum(amount), 0) AS amount FROM daily_sales WHERE sales_date = date(current_timestamp at time zone 'Asia/Seoul')",
+          "format": 1,
+          "connectionArgs": {
+            "region": "__default",
+            "catalog": "__default",
+            "database": "__default",
+            "resultReuseEnabled": true,
+            "resultReuseMaxAgeInMinutes": 10
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyKRW",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "title": "오늘 주문",
+      "type": "stat",
+      "description": "마지막 파이프라인 실행까지의 값",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "athena"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "athena"
+          },
+          "rawSQL": "SELECT coalesce(sum(orders), 0) AS orders FROM daily_sales WHERE sales_date = date(current_timestamp at time zone 'Asia/Seoul')",
+          "format": 1,
+          "connectionArgs": {
+            "region": "__default",
+            "catalog": "__default",
+            "database": "__default",
+            "resultReuseEnabled": true,
+            "resultReuseMaxAgeInMinutes": 10
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "title": "어제 매출",
+      "type": "stat",
+      "description": "한국 날짜로 센 값",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "athena"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "athena"
+          },
+          "rawSQL": "SELECT coalesce(sum(amount), 0) AS amount FROM daily_sales WHERE sales_date = date(current_timestamp at time zone 'Asia/Seoul') - interval '1' day",
+          "format": 1,
+          "connectionArgs": {
+            "region": "__default",
+            "catalog": "__default",
+            "database": "__default",
+            "resultReuseEnabled": true,
+            "resultReuseMaxAgeInMinutes": 10
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyKRW",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "title": "어제 주문",
+      "type": "stat",
+      "description": "한국 날짜로 센 값",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "athena"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "athena"
+          },
+          "rawSQL": "SELECT coalesce(sum(orders), 0) AS orders FROM daily_sales WHERE sales_date = date(current_timestamp at time zone 'Asia/Seoul') - interval '1' day",
+          "format": 1,
+          "connectionArgs": {
+            "region": "__default",
+            "catalog": "__default",
+            "database": "__default",
+            "resultReuseEnabled": true,
+            "resultReuseMaxAgeInMinutes": 10
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "title": "날짜별 매출",
+      "type": "barchart",
+      "description": "분류별로 쌓은 막대",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "athena"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "athena"
+          },
+          "rawSQL": "SELECT date_format(sales_date, '%m-%d') AS day, sum(CASE category WHEN '주방' THEN amount ELSE 0 END) AS \"주방\", sum(CASE category WHEN '문구' THEN amount ELSE 0 END) AS \"문구\", sum(CASE category WHEN '생활' THEN amount ELSE 0 END) AS \"생활\", sum(CASE category WHEN '운동' THEN amount ELSE 0 END) AS \"운동\" FROM daily_sales WHERE sales_date >= current_date - interval '14' day GROUP BY sales_date ORDER BY sales_date",
+          "format": 1,
+          "connectionArgs": {
+            "region": "__default",
+            "catalog": "__default",
+            "database": "__default",
+            "resultReuseEnabled": true,
+            "resultReuseMaxAgeInMinutes": 10
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyKRW",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "stacking": "normal",
+        "xField": "day",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "지난 7일 인기 상품",
+      "type": "bargauge",
+      "description": "본 것 1점, 주문 5점",
+      "gridPos": {
+        "x": 14,
+        "y": 4,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "athena"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "athena"
+          },
+          "rawSQL": "SELECT name, score FROM popular_products ORDER BY score DESC LIMIT 10",
+          "format": 1,
+          "connectionArgs": {
+            "region": "__default",
+            "catalog": "__default",
+            "database": "__default",
+            "resultReuseEnabled": true,
+            "resultReuseMaxAgeInMinutes": 10
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "상품별 구매율(최근 2일)",
+      "type": "table",
+      "description": "그날 상품을 본 손님 가운데 산 손님의 비율",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-athena-datasource",
+        "uid": "athena"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-athena-datasource",
+            "uid": "athena"
+          },
+          "rawSQL": "SELECT event_date AS \"날짜(UTC)\", name AS \"상품\", viewers AS \"본 손님\", buyers AS \"산 손님\", buy_rate AS \"구매율(%)\" FROM product_funnel WHERE event_date >= date_format(current_date - interval '1' day, '%Y-%m-%d') ORDER BY 1 DESC, 5 DESC",
+          "format": 1,
+          "connectionArgs": {
+            "region": "__default",
+            "catalog": "__default",
+            "database": "__default",
+            "resultReuseEnabled": true,
+            "resultReuseMaxAgeInMinutes": 10
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}
