@@ -1,0 +1,9 @@
+.env
+*.pem
+*.key
+credentials
+kubeconfig*
+__pycache__/
+.venv/
+target/
+logs/
