@@ -21,8 +21,9 @@ spec:
     metadata: {labels: {app: shop}}
     spec:
       serviceAccountName: shop
+      terminationGracePeriodSeconds: 60
       topologySpreadConstraints:
-        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: shop}}}
+        - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: shop}}, matchLabelKeys: [pod-template-hash]}
       containers:
         - name: shop
           image: ${REGISTRY}/data-lab/shop:${TAG}
@@ -32,7 +33,7 @@ spec:
           startupProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 3, failureThreshold: 30}
           readinessProbe: {httpGet: {path: /readyz, port: 8000}, periodSeconds: 5, timeoutSeconds: 3}
           livenessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 20, timeoutSeconds: 3}
-          lifecycle: {preStop: {sleep: {seconds: 15}}}
+          lifecycle: {preStop: {sleep: {seconds: 40}}}
           securityContext: {allowPrivilegeEscalation: false, runAsNonRoot: true, capabilities: {drop: [ALL]}}
 ---
 apiVersion: v1
@@ -41,3 +42,11 @@ metadata: {name: shop, namespace: shop}
 spec:
   selector: {app: shop}
   ports: [{port: 80, targetPort: 8000}]
+---
+# 노드를 비울 때 파드를 하나씩만 내보낸다
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: shop, namespace: shop}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: shop}}

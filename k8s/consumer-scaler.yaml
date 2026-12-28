@@ -11,8 +11,6 @@ spec:
   scaleTargetRef: {name: consumer}
   minReplicaCount: 1
   maxReplicaCount: 4
-  pollingInterval: 15
-  cooldownPeriod: 60
   triggers:
     - type: aws-kinesis-stream
       authenticationRef: {name: aws}
